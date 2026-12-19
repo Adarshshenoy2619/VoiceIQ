@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VoiceIQ | AI Voice Intelligence</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+            color: #172033;
+        }
+
+        .navbar {
+            background: #101b35;
+        }
+
+        .brand {
+            color: white;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #14213d, #315bea);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .04);
+        }
+
+        .upload-area {
+            border: 2px dashed #a5b4d0;
+            border-radius: 14px;
+            padding: 40px 20px;
+            text-align: center;
+            background: #f9fbff;
+        }
+
+        .btn-voice {
+            background: #315bea;
+            color: white;
+            border: none;
+            padding: 11px 25px;
+            border-radius: 8px;
+        }
+
+        .btn-voice:hover {
+            background: #2446c2;
+            color: white;
+        }
+
+        .recording-card {
+            border: 1px solid #e8ebf2;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .transcript-box {
+            background: #f8faff;
+            border: 1px solid #e2e8f4;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .transcript-text {
+            white-space: pre-wrap;
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+
+        .translation-box {
+            background: #f4f9f6;
+            border: 1px solid #d5e8dc;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .translation-entry + .translation-entry {
+            border-top: 1px solid #dcebe1;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .analysis-box {
+            background: #faf9ff;
+            border: 1px solid #e1def5;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .analysis-section {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #eae7f8;
+        }
+
+        .analysis-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #4b5563;
+            margin-bottom: 4px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark px-4 py-3">
+        <span class="brand">VoiceIQ</span>
+        <span class="text-white">AI Voice Intelligence Platform</span>
+    </nav>
+
+    <div class="container py-5">
+
+        <div class="hero mb-4">
+            <h1 class="fw-bold">Voice Analysis Dashboard</h1>
+
+            <p class="mb-0">
+                Transform conversations into meaningful business insights.
+            </p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if 'error' in message.tags %}alert-danger{% elif 'success' in message.tags %}alert-success{% else %}alert-info{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="main-card mb-4">
+
+            <h4 class="fw-bold mb-2">Upload Recording</h4>
+
+            <p class="text-secondary">
+                Select an audio recording to begin your VoiceIQ workflow.
+            </p>
+
+            <form action="{% url 'upload_audio' %}" method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="upload-area">
+
+                    <h5>Select your audio file</h5>
+
+                    <p class="text-secondary">
+                        MP3, WAV, M4A, OGG, FLAC and AAC
+                    </p>
+
+                    <input type="file" name="audio" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.wma"
+                        class="form-control my-3" required>
+
+                    <button type="submit" class="btn-voice">
+                        Upload Recording
+                    </button>
+
+                </div>
+            </form>
+        </div>
+
+        <div class="main-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Your Recordings</h4>
+                <span class="badge bg-primary">
+                    {{ recordings|length }} files
+                </span>
+            </div>
+
+            {% if recordings %}
+
+            {% for item in recordings %}
+
+            <div class="recording-card">
+
+                <div class="d-flex justify-content-between flex-wrap">
+
+                    <div>
+                        <h6 class="fw-bold">
+                            {{ item.original_filename }}
+                        </h6>
+
+                        <small class="text-secondary">
+                            {{ item.file_format|upper }}
+                            |
+                            {{ item.file_size|filesizeformat }}
+                        </small>
+                    </div>
+
+                    <span class="badge {% if item.status == 'completed' %}bg-success{% elif item.status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %} align-self-start">
+                        {{ item.status|title }}
+                    </span>
+
+                </div>
+
+                <audio controls preload="none">
+                    <source src="{{ item.audio_url }}">
+                    Your browser does not support audio playback.
+                </audio>
+
+                {% if item.status == 'completed' %}
+                <div class="transcript-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <strong class="small text-uppercase text-secondary">Transcript</strong>
+                        {% if item.language %}
+                        <span class="badge bg-light text-dark border">
+                            Language: {{ item.language|upper }}{% if item.language_probability %} ({{ item.language_probability }}){% endif %}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if item.transcript %}
+                    <p class="transcript-text">{{ item.transcript }}</p>
+                    {% else %}
+                    <p class="text-secondary mb-0 fst-italic">No speech detected in this recording.</p>
+                    {% endif %}
+
+                    {% if item.segments %}
+                    <details class="mt-2">
+                        <summary class="small text-primary" style="cursor: pointer;">
+                            View timestamped segments ({{ item.segments|length }})
+                        </summary>
+                        <ul class="list-unstyled small mt-2 mb-0">
+                            {% for seg in item.segments %}
+                            
+<li class="mb-2">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="text-secondary fw-semibold">
+            [{{ seg.start }}s - {{ seg.end }}s]
+        </span>
+
+        {% if seg.speaker %}
+        <span class="badge bg-primary">
+            {{ seg.speaker }}
+        </span>
+        {% endif %}
+    </div>
+
+    <div class="mt-1">
+        {{ seg.text }}
+    </div>
+</li>
+
+                            {% endfor %}
+                        </ul>
+                    </details>
+                    {% endif %}
+                </div>
+
+                {% if item.transcript %}
+                <div class="d-flex align-items-center gap-2 mt-3 flex-wrap">
+                    <form action="{% url 'translate_recording' item.recording_id %}" method="POST"
+                        class="d-flex align-items-center gap-2 flex-wrap">
+                        {% csrf_token %}
+                        <select name="target_language" class="form-select form-select-sm w-auto" required>
+                            <option value="" disabled selected>Translate to...</option>
+                            {% for code, name in supported_languages.items %}
+                            <option value="{{ code }}">{{ name }} ({{ code }})</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-voice">
+                            Translate
+                        </button>
+                    </form>
+
+                    <form action="{% url 'summarize_recording' item.recording_id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                            Summarize
+                        </button>
+                    </form>
+                    <form action="{% url 'analyze_recording' item.recording_id %}" method="POST" class="mt-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-success">
+                            Analyze Conversation
+                        </button>
+                    </form>
+                    <a href="{% url 'download_pdf_report' item.recording_id %}"
+                        class="btn btn-sm btn-outline-danger mt-2"
+                        target="_blank">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        Download PDF
+                    </a>
+                </div>
+                {% endif %}
+
+                {% if item.translation_list %}
+                <div class="translation-box">
+                    <strong class="small text-uppercase text-secondary d-block mb-2">Translations</strong>
+                    {% for tr in item.translation_list %}
+                    <div class="translation-entry">
+                        <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                            <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">
+                                {{ tr.target_language_name }} ({{ tr.target_language|upper }})
+                            </span>
+                            <small class="text-secondary">
+                                {{ tr.source_language|upper }} &rarr; {{ tr.target_language|upper }}
+                                {% if tr.translated_at %}
+                                | {{ tr.translated_at|date:"d M Y, H:i" }}
+                                {% endif %}
+                            </small>
+                        </div>
+                        <p class="transcript-text">{{ tr.translated_text }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+
+<!-- Speaker Diarization Information -->
+<div class="mt-3 p-3 border rounded bg-white">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <strong class="small text-uppercase text-secondary">
+            Speaker Diarization
+        </strong>
+
+        {% if item.diarization_status == 'completed' %}
+        <span class="badge bg-success">Completed</span>
+        {% elif item.diarization_status == 'failed' %}
+        <span class="badge bg-danger">Failed</span>
+        {% else %}
+        <span class="badge bg-secondary">
+            {{ item.diarization_status|default:"Pending"|title }}
+        </span>
+        {% endif %}
+    </div>
+
+    {% if item.diarization_status == 'completed' %}
+        <p class="small mt-2 mb-1">
+            <strong>Speakers detected:</strong>
+            {{ item.speakers|length }}
+        </p>
+
+        {% if item.speakers %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            {% for speaker in item.speakers %}
+            <span class="badge bg-primary">
+                {{ speaker }}
+            </span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="small text-secondary mb-0">
+            No speakers identified.
+        </p>
+        {% endif %}
+
+    {% elif item.diarization_status == 'failed' %}
+        <p class="small text-danger mt-2 mb-0">
+            {{ item.diarization_error|default:"Speaker detection failed." }}
+        </p>
+    {% endif %}
+        {% if item.speaker_analytics and item.speaker_analytics.speakers %}
+    <div class="card mt-3 p-3">
+        <h6 class="fw-bold mb-3">Speaker Statistics</h6>
+
+        <p class="small text-secondary">
+            Total speakers: {{ item.speaker_analytics.speaker_count }}
+            <br>
+            Total assigned speaking time:
+            {{ item.speaker_analytics.total_speaking_duration }} seconds
+        </p>
+
+        {% for speaker, stats in item.speaker_analytics.speakers.items %}
+        <div class="border rounded p-3 mb-2">
+
+            <strong>{{ speaker }}</strong>
+
+            <div class="small text-secondary mt-1">
+                Speaking time: {{ stats.speaking_duration }} seconds
+                <br>
+                Speaking turns: {{ stats.turn_count }}
+                <br>
+                Speaking share: {{ stats.speaking_percentage }}%
+            </div>
+
+           <progress
+                class="w-100 mt-2"
+                value="{{ stats.speaking_percentage }}"
+                max="100">
+            </progress>
+
+            <details class="mt-2">
+                <summary class="small">View speaker transcript</summary>
+                <p class="small mt-2">{{ stats.transcript }}</p>
+            </details>
+
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+
+                {% if item.analysis %}
+                <div class="analysis-box">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <strong class="small text-uppercase text-primary">AI Conversation Summary</strong>
+                        {% if item.analysis.summarized_at %}
+                        <small class="text-secondary">
+                            Generated: {{ item.analysis.summarized_at|date:"d M Y, H:i" }}
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <span class="analysis-label">Short Summary</span>
+                        <p class="mb-0">{{ item.analysis.short_summary }}</p>
+                    </div>
+
+                    <div class="analysis-section">
+                        <span class="analysis-label">Detailed Summary</span>
+                        <p class="mb-0">{{ item.analysis.detailed_summary }}</p>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <div class="analysis-section">
+                                <span class="analysis-label">Key Discussion Points</span>
+                                {% if item.analysis.key_discussion_points %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for point in item.analysis.key_discussion_points %}
+                                    <li>{{ point }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-secondary small fst-italic">None mentioned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="analysis-section">
+                                <span class="analysis-label">Customer Requirements</span>
+                                {% if item.analysis.customer_requirements %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for req in item.analysis.customer_requirements %}
+                                    <li>{{ req }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-secondary small fst-italic">None mentioned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="analysis-section">
+                                <span class="analysis-label">Questions Asked</span>
+                                {% if item.analysis.questions_asked %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for q in item.analysis.questions_asked %}
+                                    <li>{{ q }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-secondary small fst-italic">None mentioned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="analysis-section">
+                                <span class="analysis-label">Promises &amp; Commitments</span>
+                                {% if item.analysis.promises_and_commitments %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for item_text in item.analysis.promises_and_commitments %}
+                                    <li>{{ item_text }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-secondary small fst-italic">None mentioned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="analysis-section">
+                                <span class="analysis-label">Action Items</span>
+                                {% if item.analysis.action_items %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for action in item.analysis.action_items %}
+                                    <li>{{ action }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-secondary small fst-italic">None mentioned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="analysis-section">
+                                <span class="analysis-label">Unresolved Issues</span>
+                                {% if item.analysis.unresolved_issues %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for issue in item.analysis.unresolved_issues %}
+                                    <li>{{ issue }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-secondary small fst-italic">None mentioned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="analysis-section">
+                                <span class="analysis-label">Important Dates &amp; Deadlines</span>
+                                {% if item.analysis.important_dates_and_deadlines %}
+                                <ul class="mb-0 ps-3 small">
+                                    {% for dt in item.analysis.important_dates_and_deadlines %}
+                                    <li>{{ dt }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-secondary small fst-italic">None mentioned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+{% if item.conversation_intelligence %}
+<div class="analysis-box mt-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <strong class="small text-uppercase text-success">
+            AI Conversation Intelligence
+        </strong>
+        {% if item.conversation_intelligence.analyzed_at %}
+        <small class="text-secondary">
+            Analyzed: {{ item.conversation_intelligence.analyzed_at|date:"d M Y, H:i" }}
+        </small>
+        {% endif %}
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="analysis-section">
+                <span class="analysis-label">Overall Sentiment</span>
+                <h6>{{ item.conversation_intelligence.overall_sentiment|title }}</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="analysis-section">
+                <span class="analysis-label">Customer Stance</span>
+                <h6>{{ item.conversation_intelligence.customer_stance|title }}</h6>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="analysis-section">
+                <span class="analysis-label">Purchase Intent</span>
+                <h6>{{ item.conversation_intelligence.purchase_intent|title }}</h6>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <div class="analysis-section">
+                <span class="analysis-label">Conversation Quality</span>
+                <h5>
+                    {{ item.conversation_intelligence.conversation_quality.score }}/100
+                    — {{ item.conversation_intelligence.conversation_quality.rating|title }}
+                </h5>
+                <p class="small mb-0">
+                    {{ item.conversation_intelligence.conversation_quality.reason }}
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="analysis-section">
+                <span class="analysis-label">Sentiment Evidence</span>
+                <ul class="small mb-0">
+                    {% for evidence in item.conversation_intelligence.sentiment_evidence %}
+                    <li>{{ evidence }}</li>
+                    {% empty %}
+                    <li>None identified</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="analysis-section">
+                <span class="analysis-label">Purchase Intent Evidence</span>
+                <ul class="small mb-0">
+                    {% for evidence in item.conversation_intelligence.purchase_intent_evidence %}
+                    <li>{{ evidence }}</li>
+                    {% empty %}
+                    <li>None identified</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="analysis-section">
+                <span class="analysis-label">Objections</span>
+                <ul class="small mb-0">
+                    {% for objection in item.conversation_intelligence.objections %}
+                    <li><strong>{{ objection.type|title }}:</strong> {{ objection.evidence }}</li>
+                    {% empty %}
+                    <li>No objections identified</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="analysis-section">
+                <span class="analysis-label">Commitments</span>
+                <ul class="small mb-0">
+                    {% for commitment in item.conversation_intelligence.commitments_by_speaker %}
+                    <li><strong>{{ commitment.speaker }}:</strong> {{ commitment.commitment }}</li>
+                    {% empty %}
+                    <li>No commitments identified</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="analysis-section">
+                <span class="analysis-label">Recommended Follow-ups</span>
+                <ul class="small mb-0">
+                    {% for followup in item.conversation_intelligence.recommended_follow_ups %}
+                    <li>
+                        <strong>{{ followup.action }}</strong>
+                        — {{ followup.reason }}
+                        (Priority: {{ followup.priority|title }})
+                    </li>
+                    {% empty %}
+                    <li>No follow-ups identified</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+                {% elif item.status == 'failed' and item.error_message %}
+                <div class="alert alert-danger mt-3 mb-2 py-2 px-3 small">
+                    <strong>Transcription failed:</strong> {{ item.error_message }}
+                </div>
+                {% endif %}
+
+                <small class="text-secondary d-block mt-2">
+                    Uploaded:
+                    {{ item.uploaded_at|date:"d M Y, H:i" }}
+                </small>
+
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <div class="text-center py-5">
+                <h5>No recordings yet</h5>
+                <p class="text-secondary">
+                    Upload your first recording to get started.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
