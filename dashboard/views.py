@@ -15,11 +15,6 @@ from django.core.files.storage import FileSystemStorage
 
 from pymongo.errors import PyMongoError
 
-from ai_analytics.conversation_intelligence import analyze_conversation
-from ai_analytics.speaker_analytics import analyze_speakers
-from ai_analytics.summarization import summarize_transcript
-from ai_analytics.transcription import transcribe_audio
-from ai_analytics.translation import SUPPORTED_LANGUAGES, translate_text
 from database.mongodb import recordings_collection
 
 
@@ -31,6 +26,7 @@ from config.upload_settings import ALLOWED_EXTENSIONS, MAX_FILE_SIZE
 
 
 def home(request):
+    from ai_analytics.translation import SUPPORTED_LANGUAGES
     recordings = list(
         recordings_collection.find().sort(
             "uploaded_at", -1
@@ -113,6 +109,8 @@ def home(request):
 
 
 def upload_audio(request):
+    from ai_analytics.transcription import transcribe_audio
+    from ai_analytics.speaker_analytics import analyze_speakers
 
     if request.method != "POST":
         return redirect("home")
@@ -253,6 +251,7 @@ def upload_audio(request):
 
 
 def translate_recording(request, recording_id):
+    from ai_analytics.translation import SUPPORTED_LANGUAGES, translate_text
 
     if request.method != "POST":
         return redirect("home")
@@ -334,6 +333,7 @@ def translate_recording(request, recording_id):
 
 
 def summarize_recording(request, recording_id):
+    from ai_analytics.summarization import summarize_transcript
 
     if request.method != "POST":
         return redirect("home")
@@ -402,6 +402,7 @@ def summarize_recording(request, recording_id):
 
 @require_POST
 def analyze_recording(request, recording_id):
+    from ai_analytics.conversation_intelligence import analyze_conversation
     try:
         recording = recordings_collection.find_one(
             {"recording_id": recording_id}

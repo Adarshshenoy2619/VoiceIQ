@@ -3,16 +3,9 @@ import json
 import logging
 from datetime import datetime, timezone
 
-from .summarization import (
-    _get_summarization_engine,
-    _run_chat_generation,
-    _extract_json_object,
-    _tokenizer_lock,
-    _chunk_transcript,
-    MODEL_LABEL,
-)
-
 logger = logging.getLogger(__name__)
+
+MODEL_LABEL = "Qwen2.5-1.5B-Instruct (CPU INT8)"
 
 
 INTELLIGENCE_SYSTEM_PROMPT = """
@@ -620,6 +613,14 @@ def _normalize_intelligence(data, transcript=""):
 
 
 def analyze_conversation(transcript):
+    from .summarization import (
+        _get_summarization_engine,
+        _run_chat_generation,
+        _extract_json_object,
+        _tokenizer_lock,
+        _chunk_transcript,
+    )
+
     """
     Analyze a complete conversation using the local Qwen model.
     Supports multiple transcript chunks and preserves findings

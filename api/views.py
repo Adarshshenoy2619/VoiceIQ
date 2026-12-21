@@ -13,7 +13,6 @@ from django.views.decorators.csrf import csrf_exempt
 
 from pymongo.errors import PyMongoError
 
-from ai_agent.agent import run_agent
 from config.upload_settings import ALLOWED_EXTENSIONS, MAX_FILE_SIZE
 from database.mongodb import recordings_collection
 
@@ -167,6 +166,7 @@ def recording_detail(request, recording_id):
 
 @require_POST
 def agent_chat(request):
+    from ai_agent.agent import run_agent
     if request.content_type != "application/json":
         return JsonResponse({
             "success": False,

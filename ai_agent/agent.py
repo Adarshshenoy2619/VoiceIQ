@@ -2,11 +2,6 @@ import re
 import json
 import logging
 
-from ai_analytics.summarization import (
-    _get_summarization_engine,
-    _run_chat_generation,
-)
-
 from .prompts import AGENT_SYSTEM_PROMPT
 
 AGENT_ACTION_PROMPT = """
@@ -891,6 +886,11 @@ def run_agent(user_message, session_id="default"):
             }
 
     # Load Qwen only for complex requests.
+    from ai_analytics.summarization import (
+        _get_summarization_engine,
+        _run_chat_generation,
+    )
+
     generator, tokenizer = _get_summarization_engine()
 
     tool_results = []
