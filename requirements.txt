@@ -122,3 +122,5 @@ tzdata==2026.6
 uharfbuzz==0.57.0
 urllib3==2.8.1
 yarl==1.25.1
+
+gunicorn==23.0.0

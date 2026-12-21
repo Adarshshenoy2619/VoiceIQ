@@ -12,16 +12,23 @@ from .diarization import diarize_audio
 logger = logging.getLogger(__name__)
 
 
-# Load Whisper once
-print("Loading Faster-Whisper model...")
+# Load Whisper only when transcription is requested.
+_model = None
 
-model = WhisperModel(
-    "small",
-    device="cpu",
-    compute_type="int8"
-)
 
-print("Whisper model loaded successfully!")
+def get_whisper_model():
+    global _model
+
+    if _model is None:
+        print("Loading Faster-Whisper model...")
+        _model = WhisperModel(
+            "small",
+            device="cpu",
+            compute_type="int8"
+        )
+        print("Whisper model loaded successfully!")
+
+    return _model
 
 
 def assign_speakers(transcript_segments, speaker_segments):
@@ -119,7 +126,7 @@ def transcribe_audio(audio_path):
         )
 
     # Step 1: Transcription using Whisper
-    segments, info = model.transcribe(
+    segments, info = get_whisper_model().transcribe(
         str(audio_path),
         beam_size=5,
         vad_filter=True
