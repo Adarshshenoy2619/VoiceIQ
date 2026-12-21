@@ -124,3 +124,5 @@ urllib3==2.8.1
 yarl==1.25.1
 
 gunicorn==23.0.0
+
+whitenoise==6.12.0
