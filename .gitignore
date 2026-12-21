@@ -1,49 +1,36 @@
-@'
-# Environment variables and secrets
+﻿# Secrets
 .env
 .env.*
 !.env.example
+*.jks
+*.keystore
 
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.pyd
-.Python
-
-# Virtual environments
 venv/
 .venv/
 env/
-env_backup/
 
 # Django
 *.log
-local_settings.py
 db.sqlite3
-db.sqlite3-journal
 staticfiles/
 
-# Uploaded recordings and generated reports
+# Audio and generated reports
 media/*
 !media/.gitkeep
+*.pdf
 
-# Downloaded AI models
+# AI models
 models/
 
-# Test and coverage artifacts
-.coverage
-htmlcov/
-.pytest_cache/
-
-# IDE and operating system files
+# IDE
 .vscode/
 .idea/
-.DS_Store
-Thumbs.db
-'@ | Set-Content -Encoding UTF8 .gitignore
-# Old dependency backup
-requirements_before_diarization.txt
 
-# Backup source files
+# Backup files
+requirements_before_diarization.txt
 ai_analytics/summarization_backup.py
+
+env_backup/

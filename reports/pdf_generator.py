@@ -25,28 +25,47 @@ from reportlab.platypus import (
 from database.mongodb import recordings_collection
 
 
-FONT_PATH = (
+ENGLISH_FONT_PATH = (
+    settings.BASE_DIR
+    / "assets"
+    / "fonts"
+    / "NotoSans-Regular.ttf"
+)
+
+DEVANAGARI_FONT_PATH = (
     settings.BASE_DIR
     / "assets"
     / "fonts"
     / "NotoSansDevanagari-Regular.ttf"
 )
 
-FONT_NAME = "NotoDevanagari"
+FONT_NAME = "NotoSans"
+DEVANAGARI_FONT_NAME = "NotoDevanagari"
 
 
 def register_report_fonts():
-    """Register the bundled Devanagari font with ReportLab."""
-    if FONT_NAME not in pdfmetrics.getRegisteredFontNames():
-        if not FONT_PATH.exists():
-            raise FileNotFoundError(
-                f"PDF font not found: {FONT_PATH}"
-            )
+    """Register English and Devanagari fonts with ReportLab."""
 
+    if not ENGLISH_FONT_PATH.exists():
+        raise FileNotFoundError(
+            f"English PDF font not found: {ENGLISH_FONT_PATH}"
+        )
+
+    if not DEVANAGARI_FONT_PATH.exists():
+        raise FileNotFoundError(
+            f"Devanagari PDF font not found: {DEVANAGARI_FONT_PATH}"
+        )
+
+    if FONT_NAME not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(
+            TTFont(FONT_NAME, str(ENGLISH_FONT_PATH))
+        )
+
+    if DEVANAGARI_FONT_NAME not in pdfmetrics.getRegisteredFontNames():
         pdfmetrics.registerFont(
             TTFont(
-                FONT_NAME,
-                str(FONT_PATH),
+                DEVANAGARI_FONT_NAME,
+                str(DEVANAGARI_FONT_PATH),
                 shapable=True,
             )
         )
@@ -57,6 +76,14 @@ def register_report_fonts():
         bold=FONT_NAME,
         italic=FONT_NAME,
         boldItalic=FONT_NAME,
+    )
+
+    pdfmetrics.registerFontFamily(
+        DEVANAGARI_FONT_NAME,
+        normal=DEVANAGARI_FONT_NAME,
+        bold=DEVANAGARI_FONT_NAME,
+        italic=DEVANAGARI_FONT_NAME,
+        boldItalic=DEVANAGARI_FONT_NAME,
     )
 
 

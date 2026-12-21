@@ -87,7 +87,7 @@ def validate_tool_arguments(tool_name, arguments, allow_invalid_recording_id=Fal
     if "status" in arguments:
         status = arguments["status"]
 
-        if status not in {"completed", "processing", "failed"}:
+        if status not in {"completed", "processing", "failed", "uploaded"}:
             raise ValueError("Invalid recording status.")
 
     if "limit" in arguments:

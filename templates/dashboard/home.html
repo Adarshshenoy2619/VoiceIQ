@@ -8,134 +8,481 @@
     <title>VoiceIQ | AI Voice Intelligence</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-        body {
-            background: #f4f6fb;
-            font-family: Arial, sans-serif;
-            color: #172033;
-        }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-        .navbar {
-            background: #101b35;
-        }
+:root {
+    --navy: #101b35;
+    --navy-light: #1b2b4b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --background: #f5f7fc;
+    --surface: #ffffff;
+    --text: #18243a;
+    --muted: #748096;
+    --border: #e7ebf3;
+    --radius: 16px;
+    --shadow: 0 5px 24px rgba(20, 35, 70, .055);
+}
 
-        .brand {
-            color: white;
-            font-size: 25px;
-            font-weight: 800;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        .hero {
-            background: linear-gradient(120deg, #14213d, #315bea);
-            color: white;
-            padding: 35px;
-            border-radius: 18px;
-        }
+body {
+    margin: 0;
+    background: #f4f6fc;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
 
-        .main-card {
-            background: white;
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, .04);
-        }
+.navbar {
+    background: var(--navy);
+    padding: 19px 5%;
+    box-shadow: 0 3px 15px rgba(0,0,0,.12);
+}
 
-        .upload-area {
-            border: 2px dashed #a5b4d0;
-            border-radius: 14px;
-            padding: 40px 20px;
-            text-align: center;
-            background: #f9fbff;
-        }
+.brand {
+    color: #fff;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
 
-        .btn-voice {
-            background: #315bea;
-            color: white;
-            border: none;
-            padding: 11px 25px;
-            border-radius: 8px;
-        }
+.navbar .text-white {
+    color: #bdc9df !important;
+    font-size: 13px;
+}
 
-        .btn-voice:hover {
-            background: #2446c2;
-            color: white;
-        }
+.container {
+    max-width: 1440px;
+}
 
-        .recording-card {
-            border: 1px solid #e8ebf2;
-            padding: 18px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-        }
+/* Dashboard Layout */
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+}
 
-        audio {
-            width: 100%;
-            margin-top: 12px;
-        }
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 250px;
+    min-width: 250px;
+    background: var(--navy);
+    color: #fff;
+    padding: 28px 18px;
+}
 
-        .transcript-box {
-            background: #f8faff;
-            border: 1px solid #e2e8f4;
-            border-radius: 10px;
-            padding: 14px;
-            margin-top: 12px;
-        }
+.sidebar-brand {
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 35px;
+}
 
-        .transcript-text {
-            white-space: pre-wrap;
-            margin-bottom: 0;
-            line-height: 1.5;
-        }
+.sidebar-label {
+    color: #8290ad;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 25px 10px 10px;
+}
 
-        .translation-box {
-            background: #f4f9f6;
-            border: 1px solid #d5e8dc;
-            border-radius: 10px;
-            padding: 14px;
-            margin-top: 12px;
-        }
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #c3cde0;
+    text-decoration: none;
+    padding: 11px 13px;
+    border-radius: 9px;
+    margin-bottom: 5px;
+    font-weight: 500;
+    transition: .2s ease;
+}
 
-        .translation-entry + .translation-entry {
-            border-top: 1px solid #dcebe1;
-            margin-top: 10px;
-            padding-top: 10px;
-        }
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: var(--navy-light);
+    color: #fff;
+}
 
-        .analysis-box {
-            background: #faf9ff;
-            border: 1px solid #e1def5;
-            border-radius: 10px;
-            padding: 16px;
-            margin-top: 12px;
-        }
+.dashboard-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+}
 
-        .analysis-section {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px solid #eae7f8;
-        }
+@media (max-width: 768px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
 
-        .analysis-label {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: #4b5563;
-            margin-bottom: 4px;
-            display: block;
-        }
-    </style>
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 15px;
+    }
+
+    .sidebar-brand {
+        margin-bottom: 15px;
+    }
+
+    .dashboard-content {
+        padding: 18px 12px;
+    }
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #111e3d, #3448a5 65%, #5965db);
+    color: #fff;
+    padding: 38px;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(48, 65, 150, .15);
+}
+
+.hero h1 {
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+.hero p {
+    color: #d7def5;
+}
+
+.main-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    transition: box-shadow .2s ease, border-color .2s ease;
+
+}
+
+.main-card:hover {
+    border-color: #d8dcf2;
+    box-shadow: 0 8px 26px rgba(20, 35, 70, .07);
+}
+
+.main-card h2,
+.main-card h3,
+.main-card h4 {
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: -.35px;
+}
+
+/* Dashboard KPI Cards */
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 135px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(20, 35, 70, .10);
+}
+
+.kpi-card h2 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.kpi-card small {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.upload-area {
+    background: #f8f9ff;
+    border: 2px dashed #c5c9f3;
+    border-radius: 16px;
+    padding: 50px 24px;
+    text-align: center;
+    transition: .2s ease;
+}
+
+.upload-area:hover {
+    background: #f1f2ff;
+    border-color: var(--primary);
+}
+
+.upload-area h4 {
+    font-weight: 700;
+}
+
+.upload-area p {
+    color: var(--muted);
+}
+
+.upload-input {
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+    background: #fff;
+    cursor: pointer;
+}
+
+.upload-input::file-selector-button {
+    background: #eef0ff;
+    color: var(--primary);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    margin-right: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-voice {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 11px 24px;
+    border-radius: 9px;
+    font-weight: 600;
+    transition: .2s ease;
+    width: 100%;
+    max-width: 220px;
+}
+
+.btn-voice:hover {
+    background: var(--primary-hover);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .1);
+}
+
+.recording-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 15px;
+    margin-bottom: 18px;
+    transition: .2s ease;
+}
+
+.recording-card:hover {
+    border-color: #c9cdf4;
+    box-shadow: 0 10px 28px rgba(20, 35, 70, .09);
+    transform: translateY(-2px);
+}
+
+.recording-summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 5px;
+    transition: color .2s ease;
+}
+
+.recording-summary::-webkit-details-marker {
+    display: none;
+}
+
+.recording-card[open] .recording-summary {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+    color: var(--primary);
+}
+
+.recording-card audio {
+    width: 100%;
+    margin: 12px 0;
+}
+
+audio {
+    width: 100%;
+    margin-top: 14px;
+}
+
+.transcript-box {
+    background: #f8faff;
+    border: 1px solid #e2e8f4;
+    border-radius: 12px;
+    padding: 17px;
+    margin-top: 14px;
+}
+
+.transcript-text {
+    white-space: pre-wrap;
+    margin-bottom: 0;
+    line-height: 1.8;
+    color: #34415a;
+}
+
+.translation-box {
+    background: #f4faf6;
+    border: 1px solid #d5e8dc;
+    border-radius: 12px;
+    padding: 17px;
+    margin-top: 14px;
+}
+
+.translation-entry + .translation-entry {
+    border-top: 1px solid #dcebe1;
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+.analysis-box {
+    background: #faf9ff;
+    border: 1px solid #e1def5;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 14px;
+}
+
+.analysis-section {
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid #eae7f8;
+}
+
+.analysis-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: #69738a;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.badge {
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 7px;
+}
+
+.alert {
+    border-radius: 11px;
+    border: none;
+}
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+hr {
+    border-color: var(--border);
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        padding: 15px 18px;
+    }
+
+    .navbar .text-white {
+        display: none;
+    }
+
+    .container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .hero {
+        padding: 25px 20px;
+        border-radius: 15px;
+    }
+
+    .main-card {
+        padding: 18px;
+    }
+
+    .recording-card {
+        padding: 16px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <nav class="navbar navbar-dark px-4 py-3">
-        <span class="brand">VoiceIQ</span>
-        <span class="text-white">AI Voice Intelligence Platform</span>
-    </nav>
+    <div class="dashboard-layout">
 
-    <div class="container py-5">
+    <aside class="sidebar">
 
-        <div class="hero mb-4">
+        <div class="sidebar-brand">
+            <i class="bi bi-soundwave"></i> VoiceIQ
+        </div>
+
+        <div class="sidebar-label">Workspace</div>
+
+        <a href="#dashboard-overview" class="sidebar-link active">
+            <i class="bi bi-grid"></i>
+            Dashboard
+        </a>
+
+        <a href="#upload-recording" class="sidebar-link">
+            <i class="bi bi-cloud-upload"></i>
+            Upload Recording
+        </a>
+
+        <a href="#recording-history" class="sidebar-link">
+            <i class="bi bi-collection"></i>
+            Your Recordings
+        </a>
+
+        <div class="sidebar-label">Platform</div>
+
+        <a href="{% url 'ai_agent_page' %}" class="sidebar-link">
+            <i class="bi bi-robot"></i>
+                AI Agent
+        </a>
+
+        <a href="{% url 'api_agent_page' %}" class="sidebar-link">
+            <i class="bi bi-code-slash"></i>
+                API Agent
+        </a>
+
+        <div class="mt-auto pt-4">
+            <small class="text-secondary">
+                AI Voice Intelligence Platform
+            </small>
+        </div>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <div class="container-fluid p-0">
+
+        <div class="hero mb-4" id="dashboard-overview">
             <h1 class="fw-bold">Voice Analysis Dashboard</h1>
 
             <p class="mb-0">
@@ -151,7 +498,51 @@
         {% endfor %}
         {% endif %}
 
-        <div class="main-card mb-4">
+        <div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+    <div class="main-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+            <small class="text-secondary">Total Recordings</small>
+            <i class="bi bi-soundwave text-primary fs-4"></i>
+        </div>
+        <h2 class="fw-bold mt-3 mb-0">{{ total_recordings }}</h2>
+    </div>
+</div>
+
+    <div class="col-6 col-lg-3">
+    <div class="main-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+            <small class="text-secondary">Completed</small>
+            <i class="bi bi-check-circle text-success fs-4"></i>
+        </div>
+        <h2 class="fw-bold text-success mt-3 mb-0">{{ completed_recordings }}</h2>
+    </div>
+</div>
+
+    <div class="col-6 col-lg-3">
+    <div class="main-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+            <small class="text-secondary">Failed</small>
+            <i class="bi bi-x-circle text-danger fs-4"></i>
+        </div>
+        <h2 class="fw-bold text-danger mt-3 mb-0">{{ failed_recordings }}</h2>
+    </div>
+</div>
+
+    <div class="col-6 col-lg-3">
+    <div class="main-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+            <small class="text-secondary">Uploaded</small>
+            <i class="bi bi-hourglass-split text-warning fs-4"></i>
+        </div>
+        <h2 class="fw-bold text-warning mt-3 mb-0">{{ uploaded_recordings }}</h2>
+    </div>
+</div>
+
+</div>
+
+        <div class="main-card mb-4" id="upload-recording">
 
             <h4 class="fw-bold mb-2">Upload Recording</h4>
 
@@ -165,14 +556,18 @@
 
                 <div class="upload-area">
 
-                    <h5>Select your audio file</h5>
+                    <div class="mb-3">
+                        <i class="bi bi-cloud-arrow-up text-primary" style="font-size: 48px;"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Select your audio file</h5>
 
                     <p class="text-secondary">
                         MP3, WAV, M4A, OGG, FLAC and AAC
                     </p>
 
                     <input type="file" name="audio" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.wma"
-                        class="form-control my-3" required>
+                        class="form-control my-3  upload-input" required>
 
                     <button type="submit" class="btn-voice">
                         Upload Recording
@@ -182,20 +577,60 @@
             </form>
         </div>
 
-        <div class="main-card">
+        <div class="main-card" id="recording-history">
 
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="fw-bold mb-0">Your Recordings</h4>
-                <span class="badge bg-primary">
-                    {{ recordings|length }} files
-                </span>
-            </div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h4 class="fw-bold mb-0">
+        <i class="bi bi-collection-play text-primary me-2"></i>
+        Your Recordings
+    </h4>
+
+    <div class="text-end">
+        <span class="badge bg-primary">
+            {{ recordings|length }} files
+        </span>
+        <div class="text-secondary small mt-1">
+            Your uploaded audio and analysis reports
+        </div>
+    </div>
+</div>
 
             {% if recordings %}
 
             {% for item in recordings %}
 
-            <div class="recording-card">
+        <details class="recording-card">
+
+            <summary class="recording-summary">
+                <span class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <span>
+                        <span class="fw-bold d-block mb-1">
+                            {{ item.original_filename }}
+                        </span>
+
+                        <small class="text-secondary">
+                            {{ item.file_format|upper }} |
+                            {{ item.file_size|filesizeformat }}
+                        </small>
+                    </span>
+
+                    <span class="badge rounded-pill px-3 py-2 {% if item.status == 'completed' %}bg-success{% elif item.status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %}">
+                        {% if item.status == 'completed' %}
+                            <i class="bi bi-check-circle me-1"></i>
+                        {% elif item.status == 'failed' %}
+                            <i class="bi bi-x-circle me-1"></i>
+                        {% else %}
+                            <i class="bi bi-hourglass-split me-1"></i>
+                        {% endif %}
+                        {{ item.status|title }}
+                    </span>
+
+                    <span class="text-primary fw-semibold small">
+                        View Details
+                        <i class="bi bi-chevron-down ms-1"></i>
+                    </span>
+                </span>
+            </summary>
 
                 <div class="d-flex justify-content-between flex-wrap">
 
@@ -210,10 +645,6 @@
                             {{ item.file_size|filesizeformat }}
                         </small>
                     </div>
-
-                    <span class="badge {% if item.status == 'completed' %}bg-success{% elif item.status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %} align-self-start">
-                        {{ item.status|title }}
-                    </span>
 
                 </div>
 
@@ -230,6 +661,8 @@
                         <span class="badge bg-light text-dark border">
                             Language: {{ item.language|upper }}{% if item.language_probability %} ({{ item.language_probability }}){% endif %}
                         </span>
+
+
                         {% endif %}
                     </div>
 
@@ -246,26 +679,26 @@
                         </summary>
                         <ul class="list-unstyled small mt-2 mb-0">
                             {% for seg in item.segments %}
-                            
-<li class="mb-2">
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-        <span class="text-secondary fw-semibold">
-            [{{ seg.start }}s - {{ seg.end }}s]
-        </span>
 
-        {% if seg.speaker %}
-        <span class="badge bg-primary">
-            {{ seg.speaker }}
-        </span>
-        {% endif %}
-    </div>
+                    <li class="mb-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="text-secondary fw-semibold">
+                                [{{ seg.start }}s - {{ seg.end }}s]
+                            </span>
 
-    <div class="mt-1">
-        {{ seg.text }}
-    </div>
-</li>
+                            {% if seg.speaker %}
+                            <span class="badge bg-primary">
+                                 {{ seg.speaker }}
+                            </span>
+                            {% endif %}
+                        </div>
 
-                            {% endfor %}
+                        <div class="mt-1">
+                            {{ seg.text }}
+                        </div>
+                    </li>
+
+                    {% endfor %}
                         </ul>
                     </details>
                     {% endif %}
@@ -545,7 +978,7 @@
                     </div>
                 </div>
                 {% endif %}
-                
+
 {% if item.conversation_intelligence %}
 <div class="analysis-box mt-3">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -586,7 +1019,7 @@
                 <span class="analysis-label">Conversation Quality</span>
                 <h5>
                     {{ item.conversation_intelligence.conversation_quality.score }}/100
-                    — {{ item.conversation_intelligence.conversation_quality.rating|title }}
+                    - {{ item.conversation_intelligence.conversation_quality.rating|title }}
                 </h5>
                 <p class="small mb-0">
                     {{ item.conversation_intelligence.conversation_quality.reason }}
@@ -653,7 +1086,7 @@
                     {% for followup in item.conversation_intelligence.recommended_follow_ups %}
                     <li>
                         <strong>{{ followup.action }}</strong>
-                        — {{ followup.reason }}
+                        - {{ followup.reason }}
                         (Priority: {{ followup.priority|title }})
                     </li>
                     {% empty %}
@@ -677,7 +1110,7 @@
                     {{ item.uploaded_at|date:"d M Y, H:i" }}
                 </small>
 
-            </div>
+            </details>
 
             {% endfor %}
 
@@ -693,8 +1126,11 @@
             {% endif %}
 
         </div>
+        </div>
 
-    </div>
+    </main>
+
+</div>
 
 </body>
 

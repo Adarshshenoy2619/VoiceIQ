@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceIQ | API Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fb;
+            color: #20263a;
+            font-family: Arial, sans-serif;
+        }
+        .topbar {
+            background: white;
+            padding: 18px 28px;
+            border-bottom: 1px solid #e8eaf0;
+        }
+        .brand {
+            font-size: 21px;
+            font-weight: 700;
+            color: #5546d7;
+            text-decoration: none;
+        }
+        .container-main {
+            max-width: 1050px;
+            margin: 40px auto;
+        }
+        .panel {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 25px #20263a0d;
+        }
+        .endpoint {
+            background: #f1f2f8;
+            padding: 13px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+        .method {
+            background: #d9f7e8;
+            color: #147a48;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+        .send-btn {
+            background: #5546d7;
+            color: white;
+        }
+        .send-btn:hover {
+            background: #4335bd;
+            color: white;
+        }
+        .result {
+            padding: 15px;
+            border-radius: 9px;
+            background: #f5f6fa;
+            margin-top: 15px;
+            min-height: 48px;
+            overflow-wrap: anywhere;
+        }
+        .answer {
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .status-success {
+            background: #d9f7e8;
+            color: #147a48;
+        }
+        .status-error {
+            background: #ffe1e1;
+            color: #b42318;
+        }
+        .table-responsive {
+            margin-top: 15px;
+        }
+        table {
+            font-size: 13px;
+        }
+        th {
+            white-space: nowrap;
+        }
+        td {
+            vertical-align: middle;
+        }
+        details {
+            margin-top: 12px;
+        }
+        details summary {
+            cursor: pointer;
+            color: #5546d7;
+            font-size: 13px;
+        }
+        pre {
+            background: #20263a;
+            color: #e7e9ff;
+            padding: 15px;
+            border-radius: 9px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            margin-top: 10px;
+        }
+        .muted {
+            color: #70778a;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar d-flex justify-content-between align-items-center">
+    <a class="brand" href="{% url 'home' %}">
+        <i class="bi bi-soundwave"></i> VoiceIQ
+    </a>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Dashboard
+    </a>
+</header>
+
+<main class="container container-main">
+
+    <h3 class="mb-2">
+        <i class="bi bi-code-slash text-primary"></i> VoiceIQ API Agent
+    </h3>
+    <p class="text-secondary mb-4">
+        Explore and test VoiceIQ backend API endpoints.
+    </p>
+
+    <!-- HEALTH CHECK -->
+    <section class="panel">
+        <h5>1. API Health Check</h5>
+        <p class="text-secondary">
+            Check whether the VoiceIQ API is responding.
+        </p>
+
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <code>/api/health/</code>
+        </div>
+
+        <button class="btn btn-outline-primary btn-sm mt-3" id="healthButton">
+            <i class="bi bi-heart-pulse"></i> Test Health API
+        </button>
+
+        <div id="healthOutput" class="result">
+            <span class="muted">No request made yet.</span>
+        </div>
+    </section>
+
+    <!-- RECORDINGS -->
+    <section class="panel">
+        <h5>2. List Recordings</h5>
+        <p class="text-secondary">
+            Retrieve recordings stored in your VoiceIQ database.
+        </p>
+
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <code>/api/recordings/</code>
+        </div>
+
+        <button class="btn btn-outline-primary btn-sm mt-3" id="recordingsButton">
+            <i class="bi bi-arrow-repeat"></i> Fetch Recordings
+        </button>
+
+        <div id="recordingsOutput" class="result">
+            <span class="muted">No request made yet.</span>
+        </div>
+    </section>
+
+    <!-- AI CHAT -->
+    <section class="panel">
+        <h5>3. AI Agent Chat API</h5>
+        <p class="text-secondary">
+            Ask questions about your VoiceIQ recordings using the local AI agent.
+        </p>
+
+        <div class="endpoint mb-3">
+            <span class="method">POST</span>
+            <code>/api/agent/chat/</code>
+        </div>
+
+        <form id="agentForm">
+            {% csrf_token %}
+
+            <label for="agentMessage" class="form-label">
+                Enter your question
+            </label>
+
+            <textarea
+                id="agentMessage"
+                class="form-control mb-3"
+                rows="3"
+                placeholder="Example: How many recordings are available?"
+                required
+            ></textarea>
+
+            <button class="btn send-btn" id="agentButton" type="submit">
+                <i class="bi bi-send"></i> Send Request
+            </button>
+        </form>
+
+        <div id="agentOutput" class="result">
+            <span class="muted">Your AI response will appear here.</span>
+        </div>
+    </section>
+
+    <!-- RECORDING DETAILS -->
+    <section class="panel">
+        <h5>4. Recording Details API</h5>
+        <p class="text-secondary">
+            Retrieve information about an individual recording.
+        </p>
+
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <code>/api/recordings/{recording_id}/</code>
+        </div>
+
+        <label for="recordingId" class="form-label mt-3">
+            Recording ID
+        </label>
+
+        <input
+            type="text"
+            id="recordingId"
+            class="form-control"
+            placeholder="Enter recording ID"
+        >
+
+        <button class="btn btn-outline-primary btn-sm mt-3" id="detailButton">
+            Get Recording Details
+        </button>
+
+        <div id="detailOutput" class="result">
+            <span class="muted">No request made yet.</span>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, options);
+        const text = await response.text();
+
+        let data;
+
+        try {
+            data = JSON.parse(text);
+        } catch {
+            throw new Error(
+                "The server returned an invalid response (HTTP " +
+                response.status + ")."
+            );
+        }
+
+        return {
+            status: response.status,
+            ok: response.ok,
+            data: data
+        };
+    }
+
+    function showRaw(element, result) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        const pre = document.createElement("pre");
+
+        summary.textContent = "View technical JSON response";
+        pre.textContent = JSON.stringify(result, null, 2);
+
+        details.appendChild(summary);
+        details.appendChild(pre);
+        element.appendChild(details);
+    }
+
+    function showError(element, error) {
+        element.replaceChildren();
+
+        const span = document.createElement("span");
+        span.className = "status status-error";
+        span.textContent = "Request failed";
+
+        const message = document.createElement("p");
+        message.className = "mt-2 mb-0";
+        message.textContent = error.message;
+
+        element.append(span, message);
+    }
+
+    function showBadge(element, success, message) {
+        const badge = document.createElement("span");
+        badge.className = "status " +
+            (success ? "status-success" : "status-error");
+        badge.textContent = message;
+        element.appendChild(badge);
+    }
+
+    // HEALTH CHECK
+    document.getElementById("healthButton").addEventListener("click", async () => {
+        const output = document.getElementById("healthOutput");
+        output.textContent = "Checking API...";
+
+        try {
+            const result = await apiRequest("/api/health/");
+            const data = result.data;
+
+            if (!result.ok || !data.success) {
+                throw new Error(data.error || "Health check failed.");
+            }
+
+            output.replaceChildren();
+
+            showBadge(
+                output,
+                data.status === "healthy",
+                data.status === "healthy" ? "API Healthy" : "API Unavailable"
+            );
+
+            const message = document.createElement("p");
+            message.className = "mt-2 mb-0";
+            message.textContent = data.message || "No status message.";
+            output.appendChild(message);
+
+            showRaw(output, result);
+        } catch (error) {
+            showError(output, error);
+        }
+    });
+
+    // RECORDINGS
+    document.getElementById("recordingsButton").addEventListener("click", async () => {
+        const output = document.getElementById("recordingsOutput");
+        output.textContent = "Fetching recordings...";
+
+        try {
+            const result = await apiRequest("/api/recordings/");
+            const data = result.data;
+
+            output.replaceChildren();
+
+            if (!result.ok || !data.success) {
+                throw new Error(data.error || "Unable to fetch recordings.");
+            }
+
+            const count = document.createElement("p");
+            count.className = "fw-bold mb-2";
+            count.textContent =
+                "Showing " + data.count + " of " + data.total + " recordings";
+            output.appendChild(count);
+
+            if (!data.recordings || data.recordings.length === 0) {
+                const empty = document.createElement("p");
+                empty.textContent = "No recordings found.";
+                output.appendChild(empty);
+            } else {
+                const wrapper = document.createElement("div");
+                wrapper.className = "table-responsive";
+
+                const table = document.createElement("table");
+                table.className = "table table-bordered table-hover";
+
+                const headers = [
+                    "Filename", "Status", "Language",
+                    "Diarization", "Uploaded"
+                ];
+
+                const thead = document.createElement("thead");
+                const headerRow = document.createElement("tr");
+
+                headers.forEach(name => {
+                    const th = document.createElement("th");
+                    th.textContent = name;
+                    headerRow.appendChild(th);
+                });
+
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement("tbody");
+
+                data.recordings.forEach(recording => {
+                    const row = document.createElement("tr");
+
+                    [
+                        recording.original_filename || "Unknown",
+                        recording.status || "Unknown",
+                        recording.language || "Unknown",
+                        recording.diarization_status || "Unknown",
+                        recording.uploaded_at
+                            ? new Date(recording.uploaded_at).toLocaleString()
+                            : "Unknown"
+                    ].forEach(value => {
+                        const td = document.createElement("td");
+                        td.textContent = value;
+                        row.appendChild(td);
+                    });
+
+                    tbody.appendChild(row);
+                });
+
+                table.appendChild(tbody);
+                wrapper.appendChild(table);
+                output.appendChild(wrapper);
+            }
+
+            showRaw(output, result);
+        } catch (error) {
+            showError(output, error);
+        }
+    });
+
+    // AI AGENT CHAT
+    document.getElementById("agentForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const output = document.getElementById("agentOutput");
+        const button = document.getElementById("agentButton");
+        const message = document.getElementById("agentMessage").value.trim();
+
+        if (!message) return;
+
+        button.disabled = true;
+        output.textContent = "AI Agent is processing...";
+
+        try {
+            const result = await apiRequest("/api/agent/chat/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": document.querySelector(
+                        "[name=csrfmiddlewaretoken]"
+                    ).value
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = result.data;
+
+            if (!result.ok || !data.success) {
+                throw new Error(data.error || "AI Agent request failed.");
+            }
+
+            output.replaceChildren();
+
+            showBadge(
+                output,
+                true,
+                data.status || (data.success ? "Success" : "Failed")
+            );
+
+            const answer = document.createElement("p");
+            answer.className = "answer mt-3 mb-0";
+            answer.textContent =
+                data.answer || data.error || "The agent returned no answer.";
+
+            output.appendChild(answer);
+            showRaw(output, result);
+
+        } catch (error) {
+            showError(output, error);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    // RECORDING DETAILS
+    document.getElementById("detailButton").addEventListener("click", async () => {
+        const output = document.getElementById("detailOutput");
+        const id = document.getElementById("recordingId").value.trim();
+
+        if (!id) {
+            output.textContent = "Enter a recording ID first.";
+            return;
+        }
+
+        output.textContent = "Fetching recording details...";
+
+        try {
+            const result = await apiRequest(
+                "/api/recordings/" + encodeURIComponent(id) + "/"
+            );
+
+            const data = result.data;
+
+            if (!result.ok || !data.success) {
+                throw new Error(data.error || "Recording not found.");
+            }
+
+            output.replaceChildren();
+
+
+            const recording = data.recording;
+            const fields = {
+                "Filename": recording.original_filename,
+                "Recording ID": recording.recording_id,
+                "Status": recording.status,
+                "Language": recording.language,
+                "File Format": recording.file_format,
+                "File Size": recording.file_size,
+                "Diarization": recording.diarization_status,
+                "Uploaded": recording.uploaded_at
+                    ? new Date(recording.uploaded_at).toLocaleString()
+                    : "Unknown"
+            };
+
+            const list = document.createElement("dl");
+            list.className = "row mb-0";
+
+            Object.entries(fields).forEach(([key, value]) => {
+                if (value === undefined || value === null) return;
+
+                const dt = document.createElement("dt");
+                dt.className = "col-sm-4";
+                dt.textContent = key;
+
+                const dd = document.createElement("dd");
+                dd.className = "col-sm-8";
+                dd.textContent = String(value);
+
+                list.append(dt, dd);
+            });
+
+            output.appendChild(list);
+            showRaw(output, result);
+
+        } catch (error) {
+            showError(output, error);
+        }
+    });
+</script>
+
+</body>
+</html>

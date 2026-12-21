@@ -26,17 +26,7 @@ from database.mongodb import recordings_collection
 logger = logging.getLogger(__name__)
 
 
-ALLOWED_EXTENSIONS = {
-    ".mp3",
-    ".wav",
-    ".m4a",
-    ".ogg",
-    ".flac",
-    ".aac",
-    ".wma",
-}
-
-MAX_FILE_SIZE = 100 * 1024 * 1024  # 100 MB
+from config.upload_settings import ALLOWED_EXTENSIONS, MAX_FILE_SIZE
 
 
 
@@ -87,12 +77,37 @@ def home(request):
         else:
             recording["translation_list"] = []
 
+    # Dashboard statistics across the entire MongoDB collection
+    total_recordings = recordings_collection.count_documents({})
+    completed_recordings = recordings_collection.count_documents(
+        {"status": "completed"}
+    )
+    failed_recordings = recordings_collection.count_documents(
+        {"status": "failed"}
+    )
+    uploaded_recordings = recordings_collection.count_documents(
+        {"status": "uploaded"}
+    )
+
+    total_storage = sum(
+        recording.get("file_size", 0) or 0
+        for recording in recordings_collection.find(
+            {},
+            {"file_size": 1}
+        )
+    )
+
     return render(
         request,
         "dashboard/home.html",
         {
             "recordings": recordings,
             "supported_languages": SUPPORTED_LANGUAGES,
+            "total_recordings": total_recordings,
+            "completed_recordings": completed_recordings,
+            "failed_recordings": failed_recordings,
+            "uploaded_recordings": uploaded_recordings,
+            "total_storage": total_storage,
         },
     )
 
@@ -430,3 +445,10 @@ def analyze_recording(request, recording_id):
         )
 
     return redirect("home")
+
+
+def ai_agent_page(request):
+    return render(request, "dashboard/ai_agent.html")
+
+def api_agent_page(request):
+    return render(request, "dashboard/api_agent.html")

@@ -27,6 +27,9 @@ def get_recording(recording_id):
     recording.pop("_id", None)
     return recording
 
+def count_recordings():
+    """Return the exact number of recordings in the database."""
+    return recordings_collection.count_documents({})
 
 def get_latest_recording():
     """Retrieve the most recently uploaded recording."""
@@ -53,7 +56,7 @@ def search_recordings(filename=None, status=None, limit=10):
         }
 
     if status:
-        allowed_statuses = {"completed", "processing", "failed"}
+        allowed_statuses = {"completed", "processing", "failed", "uploaded"}
 
         if status not in allowed_statuses:
             raise ValueError("Invalid recording status.")

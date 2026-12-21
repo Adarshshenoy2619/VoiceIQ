@@ -83,7 +83,7 @@ IMPORTANT:
 """
 
 from .schemas import parse_agent_response
-from .tools import execute_tool
+from .tools import execute_tool, count_recordings
 from .memory import agent_memory
 
 logger = logging.getLogger(__name__)
@@ -287,6 +287,26 @@ def _handle_simple_request(user_message):
     if any(keyword in text for keyword in complex_keywords):
         return None
 
+    # Let explicit recording-detail requests reach the agent tools.
+    if re.search(r"\b[a-fA-F0-9]{32}\b", user_message):
+        return None
+
+    # Handle recording count questions.
+    count_phrases = [
+        "how many recordings",
+        "number of recordings",
+        "count of recordings",
+        "total recordings"
+    ]
+
+    if any(phrase in text for phrase in count_phrases):
+        count = count_recordings()
+
+        return (
+            f"There are {count} recordings available "
+            f"in VoiceIQ."
+        )
+
     latest_phrases = [
         "latest recording",
         "most recent recording",
@@ -312,7 +332,7 @@ def _handle_simple_request(user_message):
     ]):
         recordings = execute_tool(
             "search_recordings",
-            {"limit": 10}
+            {"limit": 50}
         )
 
         if not recordings:
@@ -357,7 +377,9 @@ def _handle_simple_request(user_message):
     status_keywords = {
         "failed": ["failed", "errors"],
         "completed": ["completed", "successful"],
-        "processing": ["processing", "still processing"]
+        "processing": ["processing", "still processing"],
+        "uploaded": ["uploaded"]
+
     }
 
     if "recording" in text or "recordings" in text:
@@ -427,6 +449,28 @@ def _get_requested_tools(user_message):
     ]):
         requested.add("generate_recording_pdf")
 
+    recording_id_match = re.search(
+        r"\b[a-fA-F0-9]{32}\b",
+        user_message
+    )
+
+    detail_phrases = [
+        "get details",
+        "show details",
+        "recording details",
+        "details of recording",
+        "information about recording",
+        "show recording",
+        "get recording"
+    ]
+
+    if (
+        recording_id_match
+        and any(phrase in text for phrase in detail_phrases)
+    ):
+        requested.add("get_recording")
+
+
     return requested
 
 
@@ -458,6 +502,69 @@ def _format_tool_results(user_message, tool_results):
 
         tool = item.get("tool")
         data = item.get("result", {})
+
+
+        if tool == "get_recording":
+            lines.append("\n## Recording Details")
+
+            fields = [
+                ("original_filename", "Filename"),
+                ("recording_id", "Recording ID"),
+                ("status", "Processing Status"),
+                ("file_format", "File Format"),
+                ("file_size", "File Size (bytes)"),
+                ("uploaded_at", "Uploaded At"),
+                ("language", "Detected Language"),
+                ("language_probability", "Language Confidence"),
+            ]
+
+            for key, label in fields:
+                value = data.get(key)
+                if value is not None:
+                    lines.append(f"- **{label}:** {value}")
+
+            transcript = data.get("transcript")
+            if transcript:
+                lines.append("\n### Transcript")
+                lines.append(str(transcript))
+
+            segments = data.get("segments", [])
+            if segments:
+                lines.append("\n### Transcript Segments")
+                for segment in segments[:30]:
+                    if isinstance(segment, dict):
+                        speaker = segment.get("speaker", "Unknown")
+                        text = segment.get("text", "")
+                        start = segment.get("start", "")
+                        end = segment.get("end", "")
+                        lines.append(
+                            f"- [{start} - {end}] {speaker}: {text}"
+                        )
+
+            intelligence = data.get("conversation_intelligence")
+            if intelligence:
+                lines.append("\n### Conversation Intelligence")
+                for key, value in intelligence.items():
+                    if value:
+                        lines.append(
+                            f"- **{key.replace('_', ' ').title()}:** {value}"
+                        )
+
+            analysis = data.get("analysis")
+            if analysis:
+                lines.append("\n### Saved Analysis")
+                for key, value in analysis.items():
+                    if value:
+                        lines.append(
+                            f"- **{key.replace('_', ' ').title()}:** {value}"
+                        )
+
+            translations = data.get("translations")
+            if translations:
+                lines.append("\n### Available Translations")
+                for language, value in translations.items():
+                    lines.append(f"- **{language}:** {value}")
+
 
         if tool == "analyze_recording":
             lines.append("\n## Conversation Analysis")
@@ -652,6 +759,57 @@ def run_agent(user_message, session_id="default"):
     
         # Handle PDF generation directly without requiring Qwen.
     requested_tools = _get_requested_tools(user_message)
+
+
+    if "get_recording" in requested_tools:
+        try:
+            recording_match = re.search(
+                r"\b[a-fA-F0-9]{32}\b",
+                user_message
+            )
+
+            if not recording_match:
+                raise ValueError("A valid recording ID is required.")
+
+            recording_id = recording_match.group(0)
+
+            recording = execute_tool(
+                "get_recording",
+                {"recording_id": recording_id}
+            )
+
+            tool_results = [{
+                "tool": "get_recording",
+                "status": "success",
+                "result": recording
+            }]
+
+            answer = _format_tool_results(
+                user_message,
+                tool_results
+            )
+
+            agent_memory.add_message(
+                session_id,
+                "assistant",
+                answer
+            )
+
+            return {
+                "status": "success",
+                "answer": answer,
+                "tool_results": tool_results
+            }
+
+        except Exception as error:
+            logger.exception("Recording retrieval failed.")
+
+            return {
+                "status": "error",
+                "answer": f"Could not retrieve recording: {error}",
+                "tool_results": []
+            }
+
 
     if "generate_recording_pdf" in requested_tools:
         try:

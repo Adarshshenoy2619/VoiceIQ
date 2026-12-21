@@ -81,11 +81,41 @@ CLASSIFICATION RULES:
 - Neutral: neither positive nor negative sentiment is evident.
 - Do not automatically classify interest as positive sentiment.
 
-4.  QUALITY:
-- Evaluate clarity, engagement, responsiveness and progress toward an outcome.
-- A rejected sale can still be a well-handled .
-- Never automatically assign zero because a customer rejects an offer.
-- Explain the score using actual  evidence.
+4. CONVERSATION QUALITY:
+
+- Evaluate the quality of the conversation according to its actual purpose.
+- First identify whether the conversation is primarily:
+  sales, introduction, customer support, general business discussion,
+  interview, or another type.
+- The explanation must agree with the numerical score and rating.
+- Never describe an excellent score as merely good or a poor score as good.
+
+- Do not assume every conversation is a sales conversation.
+- Do not use purchase intent, buying signals or sales conversion
+  as the primary measure of conversation quality.
+
+Evaluate these factors:
+1. Clarity and understandability.
+2. Relevance and meaningfulness of communication.
+3. Engagement and participation by available speakers.
+4. Responsiveness and listening, when observable.
+5. Progress toward an outcome appropriate to the conversation purpose.
+
+SCORING:
+- 0-19: Very poor communication or insufficient meaningful content.
+- 20-39: Limited communication with significant weaknesses.
+- 40-59: Basic communication with some useful content.
+- 60-79: Good, clear and reasonably effective communication.
+- 80-100: Excellent, engaging and effective communication.
+
+IMPORTANT:
+- A short introduction must not automatically receive a poor score.
+- A conversation without a purchase discussion must not be penalized.
+- A positive conversation does not automatically deserve an excellent score.
+- A single-speaker recording must not be assumed to be a failed conversation.
+- Evaluate only what is observable in the transcript.
+- If evidence is limited, explain that limitation instead of inventing weaknesses.
+- The score and rating must be consistent.
 
 5. EVIDENCE:
 - Every classification must be supported by transcript evidence.
@@ -534,32 +564,26 @@ def _normalize_intelligence(data, transcript=""):
 
         score = min(score, 75)
 
-    # Make the quality explanation consistent with the transcript.
-    if competitor_rejection:
-        quality_reason = (
-            "The customer explicitly rejected the offer or chose an alternative."
-        )
+    # Preserve the AI-generated quality explanation.
+    # Conversation quality must not depend on purchase intent.
+    quality_reason = str(quality.get("reason", "")).strip()
 
-    elif stance == "hesitant" and intent == "medium":
-        quality_reason = (
-            "The customer shows interest but has a concern or condition "
-            "that must be resolved before making a purchase decision."
-        )
-
-    elif stance == "interested" and intent == "high":
-        quality_reason = (
-            "The customer shows strong buying interest and clear willingness "
-            "to proceed."
-        )
-
-    elif stance == "interested":
-        quality_reason = (
-            "The customer expresses interest, but further discussion is "
-            "needed before confirming the purchase."
-        )
-
-    else:
-        quality_reason = str(quality.get("reason", ""))
+    if not quality_reason:
+        if len(transcript.split()) < 15:
+            quality_reason = (
+                "The transcript is brief, so there is limited evidence "
+                "to evaluate overall conversation quality."
+            )
+        elif engagement:
+            quality_reason = (
+                "The conversation contains observable participation "
+                "and engagement."
+            )
+        else:
+            quality_reason = (
+                "There is limited observable evidence to evaluate "
+                "the effectiveness of the conversation."
+            )
 
     # Convert score into a consistent rating.
     if score < 40:
