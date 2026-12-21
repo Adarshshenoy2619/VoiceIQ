@@ -1,5 +1,6 @@
 ALLOWED_EXTENSIONS = {
     ".mp3",
+    ".mpeg",
     ".wav",
     ".m4a",
     ".ogg",

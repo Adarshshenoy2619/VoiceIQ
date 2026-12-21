@@ -4,26 +4,9 @@ from pathlib import Path
 
 import ctranslate2
 from transformers import M2M100Tokenizer
-
+from config.languages import SUPPORTED_LANGUAGES
 
 MODEL_DIR = Path(__file__).resolve().parent.parent / "models" / "m2m100_418M_ct2_int8"
-
-SUPPORTED_LANGUAGES = {
-    "hi": "Hindi",
-    "mr": "Marathi",
-    "gu": "Gujarati",
-    "bn": "Bengali",
-    "ta": "Tamil",
-    "kn": "Kannada",
-    "ml": "Malayalam",
-    "pa": "Punjabi",
-    "en": "English",
-    "fr": "French",
-    "de": "German",
-    "es": "Spanish",
-    "zh": "Chinese",
-    "ar": "Arabic",
-}
 
 MAX_CHUNK_TOKENS = 180
 MAX_DECODE_LENGTH = 512

@@ -26,7 +26,7 @@ from config.upload_settings import ALLOWED_EXTENSIONS, MAX_FILE_SIZE
 
 
 def home(request):
-    from ai_analytics.translation import SUPPORTED_LANGUAGES
+    from config.languages import SUPPORTED_LANGUAGES
     recordings = list(
         recordings_collection.find().sort(
             "uploaded_at", -1
@@ -251,7 +251,8 @@ def upload_audio(request):
 
 
 def translate_recording(request, recording_id):
-    from ai_analytics.translation import SUPPORTED_LANGUAGES, translate_text
+    from config.languages import SUPPORTED_LANGUAGES
+    from ai_analytics.translation import translate_text
 
     if request.method != "POST":
         return redirect("home")
